@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2545">
+  <title>LBN-F: From Leaky Benchmarks to Audited Brain Tumor Segmentation and Classification</title>
+  <meta name="claude:search" content="Project page for the accepted research paper LBN-F, on near-duplicate leakage in brain tumor MRI benchmarks and a small network that segments and classifies tumors. Visitors flip an MRI slice to see a duplicate check miss it, step through the network, switch result charts, and find the proceedings, authors and citation. White page with rounded cards, blue-green gradient title. Also called an academic project page or paper website.">
+  <meta name="description" content="LBN-F: From Leaky Benchmarks to Audited Brain Tumor Segmentation and Classification. Accepted at the AI for Medicine and Healthcare Bridge 2027; to appear in the Proceedings of Machine Learning Research (PMLR).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lbn-f.github.io/">
+  <meta property="og:image" content="https://lbn-f.github.io/static/images/slice_mask.png">
+  <link rel="canonical" href="https://lbn-f.github.io/">
+  <meta property="og:title" content="LBN-F: From Leaky Benchmarks to Audited Brain Tumor Segmentation and Classification">
+  <meta property="og:description" content="70.8% of BRISC 2025 test slices have a direct or mirrored copy in training. To appear in PMLR.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b2545'/><ellipse cx='16' cy='16' rx='10' ry='12' fill='none' stroke='%23fff' stroke-width='2.4'/><circle cx='13' cy='19' r='4.4' fill='%2334c26a'/></svg>">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,600,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/page.css">
+  <link rel="stylesheet" href="static/css/extras.css">
+  <link rel="stylesheet" href="static/css/lbnf.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+</head>
+<body>
+
+<nav class="vb-nav" aria-label="Sections">
+  <div class="inner">
+    <a class="brand" href="#top">LBN-F</a>
+    <div class="links">
+      <a href="#proceedings">Proceedings</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#leak">Leakage</a>
+      <a href="#network">Method</a>
+      <a href="#results">Results</a>
+      <a href="#second">Second dataset</a>
+      <a href="#trust">Trust</a>
+      <a href="#limits">Limitations</a>
+      <a href="#BibTeX">BibTeX</a>
+      <a href="#team">Team</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero vb-hero" id="top">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <div class="badge-row">
+        <span class="pill acc">Accepted</span>
+        <span class="pill"><b>AI for Medicine and Healthcare Bridge 2027</b></span>
+        <a class="pill nips" href="#proceedings"><i class="fas fa-book"></i> To appear in PMLR</a>
+      </div>
+      <h1 class="title is-1 publication-title"><span class="grad-text">LBN-F</span>: From Leaky Benchmarks to Audited Brain Tumor Segmentation and Classification</h1>
+      <p class="tagline">Most test slices in a public brain MRI benchmark have a near-copy in training. We measure what those copies do to a score, and how a small network performs after leakage control.</p>
+
+      <div class="publication-authors">
+        <div class="author-list">
+          <span class="author-block">Md Mahmudul Islam Maruf<sup>1</sup></span>
+          <span class="author-block">Md Junaid<sup>1</sup></span>
+          <span class="author-block">Hajera Sultana<sup>1</sup></span>
+          <span class="author-block">Md Naimul Islam Rafi<sup>2</sup></span>
+          <span class="author-block"><a href="https://www.linkedin.com/in/tirtho-roy-apon/" target="_blank" rel="noopener">Tirtho Roy</a><sup>3,&dagger;</sup></span>
+          <span class="author-block">Akash Hasnat<sup>4,&dagger;</sup></span>
+        </div>
+      </div>
+      <div class="affils"><sup>1</sup>University of Global Village &nbsp;&middot;&nbsp; <sup>2</sup>East West University &nbsp;&middot;&nbsp; <sup>3</sup>Iowa State University &nbsp;&middot;&nbsp; <sup>4</sup>Comilla University</div>
+      <p class="corr"><sup>&dagger;</sup>Corresponding authors: <a href="mailto:tirtho@iastate.edu">tirtho@iastate.edu</a>, <a href="mailto:akashhasnat1378@gmail.com">akashhasnat1378@gmail.com</a></p>
+
+      <div class="publication-links">
+        <span class="link-block"><a class="button is-normal is-rounded is-dark is-soon" aria-disabled="true"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (soon)</span></a></span>
+        <span class="link-block"><a class="button is-normal is-rounded is-dark is-soon" aria-disabled="true"><span class="icon"><i class="fab fa-github"></i></span><span>Code (soon)</span></a></span>
+        <span class="link-block"><a href="#proceedings" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-book"></i></span><span>Proceedings</span></a></span>
+        <span class="link-block"><a href="#results" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-table"></i></span><span>Results</span></a></span>
+        <span class="link-block"><a href="#BibTeX" class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span></a></span>
+      </div>
+
+      <div class="demo" aria-label="Interactive example: a duplicate check misses a mirrored copy">
+        <div class="dq"><span class="tag">Try it</span><span>Change the training copy. Does the duplicate check still find it?</span></div>
+        <div class="ctl"><div class="seg" id="flips" role="group" aria-label="Change the training copy"></div></div>
+        <div class="try">
+          <figure><div class="shot"><img src="static/images/slice.png" alt="Axial brain MRI slice with a tumor" width="542" height="540"></div><figcaption>Test slice</figcaption></figure>
+          <figure><div class="shot"><img id="copy" src="static/images/slice.png" alt="The same slice, transformed" width="542" height="540"></div><figcaption>Copy in training</figcaption></figure>
+          <div class="read" aria-live="polite">
+            <div class="big"><span id="sim"></span><small>cosine similarity</small></div>
+            <div class="gauge"><div class="simbar"><i id="fill"></i><b></b></div><span class="cut">0.95 cutoff</span></div>
+            <p>Cosine check <strong id="v1"></strong></p>
+            <p>Flip-invariant check <strong class="ok">Caught</strong></p>
+          </div>
+        </div>
+        <p class="tiny">Illustration made from one BRISC slice. Similarity uses the paper's 32 &times; 32 descriptor.</p>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat"><div class="num" data-to="70.8" data-dp="1" data-post="%">70.8%</div><div class="lbl">of test slices have a direct or mirrored copy in training</div></div>
+        <div class="stat"><div class="num" data-to="4.1" data-dp="1" data-pre="+">+4.1</div><div class="lbl">Dice points gained from leaked slices, on exposed test slices</div></div>
+        <div class="stat"><div class="num" data-to="2.15" data-dp="2" data-post=" M">2.15 M</div><div class="lbl">parameters for both the mask and the tumor type</div></div>
+        <div class="stat"><div class="num" data-to="0.916" data-dp="3">0.916</div><div class="lbl">accuracy on a second dataset without retraining (best baseline 0.842)</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Proceedings -->
+<section class="section" id="proceedings">
+  <div class="container">
+    <div class="nips-band alt"><div class="in one">
+      <div>
+        <span class="k">Proceedings</span>
+        <h2>To appear in the Proceedings of Machine Learning Research (PMLR)</h2>
+        <p>Accepted as a full-length paper at the AI for Medicine and Healthcare Bridge 2027. The volume and page numbers will be added when PMLR publishes them.</p>
+        <div class="meta"><span><i class="fas fa-calendar-alt"></i>February 16&ndash;17, 2027</span><span><i class="fas fa-map-marker-alt"></i>Montreal, Canada</span></div>
+      </div>
+      <div class="go"><a class="p" href="https://sites.google.com/view/aimedhealth-aaai/home" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Event website</a><a class="s" href="https://proceedings.mlr.press/" target="_blank" rel="noopener"><i class="fas fa-book"></i> PMLR</a></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- Abstract -->
+<section class="section is-tint" id="abstract">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Paper</span><h2 class="title is-3">Abstract</h2></div>
+    <div class="prose has-text-justified"><p>In brain tumor magnetic resonance imaging (MRI), deep networks that segment the lesion and classify its type report near-perfect scores on public slice collections. These collections are merged from overlapping sources, however, so a test slice can have a near-identical copy in training, and earlier audits measured this effect for classification only. We introduce <b>LBN-F</b>, a network with 2.15 million parameters that returns a tumor mask and a tumor type from one contrast-enhanced T1-weighted slice, and we evaluate it under a leakage-audited protocol. On BRISC 2025, <b>70.8% of the official test slices</b> have a direct or mirrored near-copy in training, and the leaked slices raise the Dice score of the same network by 4.1 points on exposed slices. After the detected near-duplicates are removed, LBN-F leads five baselines and two matched YOLO11 models in every seed. On a de-duplicated second collection, it raises zero-shot accuracy over the best baseline <b>from 0.842 to 0.916</b>. Within LBN-F, joint segmentation training adds 3.9 accuracy points over a classification-only twin, whereas three proposed modules give no supported gain.</p></div>
+  </div>
+</section>
+
+<!-- Leakage -->
+<section class="section" id="leak">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">The audit</span><h2 class="title is-3">What the copies do to a benchmark</h2></div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <h3 class="ch-title">Seven in ten test slices have a copy in training</h3>
+        <p class="ch-sub">BRISC 2025 test split. One square is about 1% of the 1,000 slices.</p>
+        <div class="waffle" id="w1" role="img" aria-label="43.3 percent direct copy, 27.5 percent only a mirrored or rotated copy, 29.2 percent no copy found"></div>
+        <ul class="keys"><li><i class="c1"></i><b>43.3%</b> direct copy</li><li><i class="c2"></i><b>27.5%</b> only mirrored or rotated</li><li><i class="c0"></i><b>29.2%</b> no copy found</li></ul>
+      </div>
+      <div class="chart-card">
+        <h3 class="ch-title">The same network scores higher when it trains on them</h3>
+        <p class="ch-sub">Open dot: trained without the leaked slices. Filled dot: trained with them. Exposed slices (436) share a near-duplicate cluster with a leaked training slice.</p>
+        <div class="ctl"><div class="seg" id="lk" role="group" aria-label="Leakage metric"></div></div>
+        <div id="leakchart"></div>
+        <p class="after">At equal training size, the leaked slices still add <b>3.5 Dice points</b> on exposed slices. The copies cause the gain, not the extra data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Method -->
+<section class="section is-tint" id="network">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Method</span><h2 class="title is-3">One small network, one pass: a mask and a tumor type</h2></div>
+    <div class="chart-card">
+      <p class="ch-sub">Tap a block to see what it does, or play the whole pass.</p>
+      <div class="ctl"><div class="seg" id="net-nav" role="group" aria-label="Network stages"></div></div>
+      <div class="arch" id="arch"></div>
+      <div class="info" id="net-info" aria-live="polite"></div>
+    </div>
+    <div class="chart-card netcard">
+      <div class="wipe" id="wipe">
+        <img src="static/images/slice.png" alt="MRI slice before segmentation" width="542" height="540">
+        <img class="top" src="static/images/slice_mask.png" alt="The same slice with the LBN-F tumor mask in green" width="542" height="540">
+        <i></i>
+        <input type="range" id="wr" min="0" max="100" value="58" aria-label="Reveal the predicted mask">
+      </div>
+      <div>
+        <h3 class="ch-title">Drag across the slice to see the mask</h3>
+        <p class="ch-sub"><span class="k" style="--c:#2fa84f">tumor found</span><span class="k" style="--c:#2b4bd6">tumor missed</span><span class="k" style="--c:#d62b2b">marked by mistake</span></p>
+        <p>This slice is an easy one, with a Dice score of 0.98.</p>
+        <dl class="facts"><div><dt>5.1&times;</dt><dd>fewer operations than a U-Net</dd></div><div><dt>66 ms</dt><dd>per slice on a CPU (U-Net: 81&nbsp;ms)</dd></div><div><dt>9.1 ms</dt><dd>on a GPU, where the U-Net is faster (3.5&nbsp;ms)</dd></div></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="section" id="results">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Results</span><h2 class="title is-3">Two questions after leakage control</h2></div>
+    <div class="chart-card">
+      <div class="rq-head"><span class="rq-id">RQ1</span><span class="rq-topic">Accuracy</span><span class="ans yes">Leads in every seed</span></div>
+      <h3 class="ch-title">Does LBN-F still lead when the detected copies are gone?</h3>
+      <p class="ch-sub">Filled dot: all test slices. Open dot: the 570 slices with no mirrored copy left in training. Every score drops there, and the lead of LBN-F grows. LBN-F-R is trained on degraded images. Mean of three seeds.</p>
+      <div class="ctl"><div class="seg" id="rs" role="group" aria-label="Result metric"></div></div>
+      <div id="reschart"></div>
+      <p class="after">With twice the training budget, the Dice lead holds, but the accuracy lead over MobileNetV2-U-Net is no longer supported.</p>
+    </div>
+    <div class="chart-card" style="margin-top:1.2rem">
+      <div class="rq-head"><span class="rq-id">RQ2</span><span class="rq-topic">Joint training</span><span class="ans yes">+3.9 points, paired</span></div>
+      <h3 class="ch-title">Does learning to outline the tumor help to name it?</h3>
+      <p class="ch-sub">Tumor-type accuracy, mean of three seeds. Bars start at 0.85.</p>
+      <div class="bars3" id="steps"></div>
+      <p class="after">This holds within LBN-F. The five encoder-decoder baselines are also trained on both tasks and score lower, so joint training alone does not explain the lead over them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Second dataset -->
+<section class="section is-tint" id="second">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Second dataset</span><h2 class="title is-3">An external test needs its own audit</h2></div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <h3 class="ch-title">Almost half of BDNeuro-MRI was BRISC again</h3>
+        <p class="ch-sub">5,941 images from two hospitals in Bangladesh, checked against every BRISC slice.</p>
+        <div class="waffle ten" id="w2" role="img" aria-label="48.4 percent of BDNeuro-MRI images have a near-copy in BRISC"></div>
+        <ul class="keys"><li><i class="c1"></i><b>48.4%</b> near-copy in BRISC</li><li><i class="c0"></i><b>51.6%</b> no copy found</li></ul>
+      </div>
+      <div class="chart-card">
+        <h3 class="ch-title">On the clean part, LBN-F loses the least</h3>
+        <p class="ch-sub">Tumor-type accuracy. Filled dot: BRISC. Open dot: 579 clean BDNeuro-MRI images, no retraining.</p>
+        <div id="extchart"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust -->
+<section class="section" id="trust">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Trust</span><h2 class="title is-3">When should a reader step in?</h2></div>
+    <div class="contrib">
+      <div class="cc"><p class="fig">0.951 &rarr; 0.990</p><h3>Defer the unsure slices</h3><p>Accuracy rises once the 20% least confident slices go to a human reader.</p></div>
+      <div class="cc"><p class="fig">95.3%</p><h3>Train on degraded images</h3><p>LBN-F-R keeps this share of its clean Dice score under 18 degradations. LBN-F keeps 78.4%, and the best baseline 74.8%.</p></div>
+      <div class="cc"><p class="fig">2 of 6</p><h3>Check the explanation maps</h3><p>Only integrated gradients and occlusion both point at the tumor and stay faithful to the decision.</p></div>
+    </div>
+    <p class="takeaway">Confidence flags degraded images but not images from a new site, so deferral needs a separate check for a shift in the data.</p>
+  </div>
+</section>
+
+<!-- Limitations -->
+<section class="section is-tint" id="limits">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Scope</span><h2 class="title is-3">Recommendations and limitations</h2></div>
+    <div class="disc">
+      <div class="box"><h4><span class="icon"><i class="fas fa-check-circle"></i></span>What a benchmark should report</h4><ul><li>Test exposure under a flip-invariant detector</li><li>A no-learning floor that copies the nearest training mask</li><li>The same model, retrained with and without the leaked slices</li><li>A duplicate check of every external collection</li></ul></div>
+      <div class="box"><h4><span class="icon"><i class="fas fa-exclamation-circle"></i></span>Limits of this study</h4><ul><li>Mirrored copies stay in the training pool, and BRISC has no patient identifiers.</li><li>The task is 2D slices at 128 &times; 128 pixels, not 3D volumes or whole patients.</li><li>Dice is 0.663 when the tumor covers less than 0.5% of the image.</li><li>nnU-Net and clinical data are not tested. This is research, not a diagnostic tool.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section class="section" id="BibTeX">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">Cite</span><h2 class="title is-3">BibTeX</h2></div>
+    <div class="bib-wrap">
+      <button class="copy-btn" type="button" data-copy="bibtex"><i class="far fa-copy"></i> Copy</button>
+      <pre><code id="bibtex">@inproceedings{maruf2027lbnf,
+  title     = {{LBN-F}: From Leaky Benchmarks to Audited Brain Tumor
+               Segmentation and Classification},
+  author    = {Maruf, Md Mahmudul Islam and Junaid, Md and Sultana, Hajera and
+               Rafi, Md Naimul Islam and Roy, Tirtho and Hasnat, Akash},
+  booktitle = {AI for Medicine and Healthcare Bridge},
+  series    = {Proceedings of Machine Learning Research},
+  publisher = {PMLR},
+  year      = {2027},
+  note      = {To appear}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section class="section is-tint" id="team">
+  <div class="container reveal">
+    <div class="sec-head"><span class="sec-kicker">People</span><h2 class="title is-3">Team</h2></div>
+    <div class="team rows-4">
+      <div class="member"><div class="ph"><span class="ini">MM</span></div><div class="nm">Md Mahmudul Islam Maruf</div><div class="af">University of Global Village</div></div>
+      <div class="member"><div class="ph"><span class="ini">MJ</span></div><div class="nm">Md Junaid</div><div class="af">University of Global Village</div></div>
+      <div class="member"><div class="ph"><span class="ini">HS</span></div><div class="nm">Hajera Sultana</div><div class="af">University of Global Village</div></div>
+      <div class="member"><div class="ph"><span class="ini">NR</span></div><div class="nm">Md Naimul Islam Rafi</div><div class="af">East West University</div></div>
+      <div class="member"><a href="https://www.linkedin.com/in/tirtho-roy-apon/" target="_blank" rel="noopener"><div class="ph"><img src="static/images/team/Tirtho.png" alt="Tirtho Roy"></div><div class="nm">Tirtho Roy</div></a><div class="af">Iowa State University</div><div class="role">Corresponding author</div></div>
+      <div class="member"><div class="ph"><span class="ini">AH</span></div><div class="nm">Akash Hasnat</div><div class="af">Comilla University</div><div class="role">Corresponding author</div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container"><div class="content has-text-centered">
+    <p>Data: <a href="https://doi.org/10.5281/zenodo.17524350">BRISC 2025</a> and <a href="https://doi.org/10.17632/zwr4ntf94j.9">BDNeuro-MRI</a>, both public and de-identified. MRI slices on this page come from BRISC 2025.</p>
+    <p>This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>, which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.</p>
+  </div></div>
+</footer>
+
+<script src="static/js/ui.js"></script>
+<script src="static/js/site.js"></script>
+</body>
+</html>
